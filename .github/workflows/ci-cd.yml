@@ -1,0 +1,30 @@
+name: Python CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker compose build
+
+      - name: Start application
+        run: docker compose up -d
+
+      - name: Test application
+        run: |
+          curl --fail --retry 10 --retry-connrefused \
+          --retry-delay 2 http://localhost:5000
+
+      - name: Stop application
+        if: always()
+        run: docker compose down
